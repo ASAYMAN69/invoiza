@@ -1,7 +1,6 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import cors from 'cors';
 
 const router = express.Router();
 
@@ -19,7 +18,7 @@ const templateImageMap = {
     "template7": "https://i.ibb.co.com/kg0VBP2S/template7.png"
 };
 
-router.get('/l', cors({ origin: '*' }), (req, res) => {
+router.get('/l', (req, res) => {
     fs.readdir(templatesDir, (err, files) => {
         if (err) {
             console.error("Error reading templates directory:", err);

@@ -2,18 +2,23 @@ import express from 'express';
 import fs from 'fs/promises'; // Use fs.promises for async file operations
 import path from 'path';
 import { browser } from '../app.js'; // Import the shared browser instance
+import cors from 'cors';
 
 const router = express.Router();
 
 // Define the templates directory path
 const templatesDir = path.resolve(process.cwd(), 'templates');
 
-router.post('/', async (req, res) => { // Made the route handler async
+router.post('/', cors({ origin: '*' }), async (req, res) => { // Made the route handler async
   const { template, company, address, phone, serialNumber, date, paymentMethod, additionalNotes, sendType, invoiceList, invoiceType, recipientEmail, paymentLink, billTo } = req.body;
 
   // ... (existing validation logic remains the same) ...
-  if (!template || !company || !address || !phone || !paymentMethod || !invoiceList || !invoiceType) {
+  if (!template || !company || !address || !phone || !paymentMethod || !invoiceList || !invoiceType || !billTo) {
     return res.status(400).json({ status: 'invalid', message: 'Missing required fields' });
+  }
+
+  if (!billTo || !billTo.company || !billTo.address || !billTo.phone) {
+    return res.status(400).json({ status: 'invalid', message: 'Missing required fields in billTo' });
   }
 
   if (!['oneTimePayment', 'monthlyPayment'].includes(invoiceType)) {
